@@ -1,32 +1,46 @@
 # Tailao Dawn Run
 
-A golden-hour browser flight game: thread twelve glowing gates over granite peaks, stepped
-tea terraces, a river valley and a misty coastline at dawn, then land on the headland
-runway. Original code, no libraries, no network requests — Canvas 2D pseudo-3D terrain,
-a hand-drawn vintage tourer, lit cockpit gauges and synthesized WebAudio engine/wind/chimes.
+First light over granite peaks. Thread twelve golden gates across stepped
+tea terraces, down a river valley and out over a misty coastline, then
+bring the little cream-and-teal tourer home to the headland runway —
+before the fuel runs dry.
 
-## Play
+Everything is original and self-contained: Canvas 2D pseudo-3D terrain,
+a hand-drawn aircraft, lit cockpit gauges, and synthesized WebAudio for
+the engine, slipstream and gate chimes. No libraries, no network calls.
 
-Open `game/index.html` in a desktop browser (or `node serve.ts`, then http://localhost:8080).
+## Flying
 
-- **W/S** pitch (stick forward = nose down) · **A/D** bank · **Q/E** rudder
-- **Shift/Ctrl** throttle · **Space** boost · mouse also steers
-- **C** cockpit/chase camera · **P** pause · **M** mute · **T** restart · **Enter** start
+Open `game/index.html` in a desktop browser, or run `node serve.ts` and
+visit http://localhost:8080. Press Enter to take off.
 
-Score: 100+ per gate (centre bonus), 250 for landing, time bonus under the 2:30 par.
-Pulsing stall warning below ~58 kt, plus a pulsing PULL UP ground-proximity warning when low and sinking;
-terrain and sea are unforgiving.
+- **W/S** pitch (stick forward, nose down) · **A/D** bank · **Q/E** rudder
+- **Shift/Ctrl** throttle · **Space** boost · the mouse steers too
+- **C** cockpit or chase camera · **P** pause · **M** mute · **T** restart
 
-## Layout
+Each gate is worth 100 points plus a centre bonus. Landing adds 250,
+beating the 2:30 par adds a time bonus, and leftover fuel counts too.
+Watch the pulsing STALL and PULL UP warnings — the peaks and the sea
+are unforgiving, and an empty tank means gliding.
 
-- `main.ts` — entry program (Node 22, stdlib only): copies `game/` + `screenshots/` to
-  `$MAKEFUN_OUTPUT_DIR` (default `/output`) and writes `dossier.json` via the vendored
-  `vendor/makefun-game.ts` (copied unchanged from the make.fun kit).
-- `game/src/` — `config.js` constants, `terrain.js` analytic heightfield + biome lighting,
-  `course.js` gates/runway, `render.js` pseudo-3D renderer, `aircraft.js` chase-view plane,
-  `hud.js` flight HUD + cockpit, `input.js`, `audio.js`, `shots.js` staged screenshot scenes,
-  `main.js` flight model + game states.
-- `screenshots/` — 4 real renders of the game (`?shot=1..4`), 1280×720 JPEG.
+## How it is put together
+
+- `main.ts` — the hand-in program (Node 22, standard library only). It
+  copies `game/` and `screenshots/` to `$MAKEFUN_OUTPUT_DIR` (default
+  `/output`) and writes `dossier.json` with the vendored kit library in
+  `vendor/makefun-game.ts`, unchanged.
+- `game/src/config.js` — every tuning number in one place.
+- `game/src/terrain.js` — analytic heightfield: ridges, terraces, river,
+  coast, and dawn lighting per cell.
+- `game/src/course.js` — the twelve gates and the runway geometry.
+- `game/src/render.js` — sky, sun, clouds, terrain mesh, rings, mist.
+- `game/src/aircraft.js` — the chase-view tourer, prop disc and nav lights.
+- `game/src/hud.js` — tapes, heading ribbon, attitude ball, cockpit dash.
+- `game/src/input.js` — keyboard and mouse pilot controls.
+- `game/src/audio.js` — synthesized engine, wind and chimes.
+- `game/src/shots.js` — deterministic screenshot poses (`?shot=1..4`).
+- `game/src/main.js` — flight model, scoring, fuel and game states.
+- `screenshots/` — four real renders of the game, 1280×720 JPEG.
 - `shots.json` — how each screenshot was staged.
 
-MIT licensed (see `LICENSE`).
+MIT licensed; see `LICENSE`.

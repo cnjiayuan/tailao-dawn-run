@@ -1,11 +1,10 @@
-// The ring course: twelve gates sweeping from the granite peaks, down the river valley,
-// across the tea terraces and out over the coast, finishing at the dawn runway.
+// Twelve dawn gates: out of the granite, down the river valley, across
+// the tea terraces, out over the coast and home to the headland runway.
 
-import { terrainHeight } from './terrain.js';
+import { groundHeight } from './terrain.js';
 import { COURSE } from './config.js';
 
-const GATE_SPOTS = [
-  // x, z, height above terrain
+const GATE_PLAN = [
   [-1150, -1750, 210],
   [-420, -1050, 170],
   [180, -420, 150],
@@ -20,35 +19,65 @@ const GATE_SPOTS = [
   [1180, 4420, 110],
 ];
 
-export function buildCourse() {
-  return GATE_SPOTS.map(([x, z, above], i) => {
-    const ground = Math.max(terrainHeight(x, z), 0);
-    const next = GATE_SPOTS[i + 1] || [x + 500, z + 700];
-    const heading = Math.atan2(next[0] - x, -(next[1] - z));
+export function makeGates() {
+  return GATE_PLAN.map((spot, index) => {
+    const [x, z, clearance] = spot;
+    const following = GATE_PLAN[index + 1] || [x + 500, z + 700];
     return {
-      index: i,
-      x, z,
-      y: ground + above,
-      heading,
+      index,
+      x,
+      z,
+      y: Math.max(groundHeight(x, z), 0) + clearance,
+      heading: Math.atan2(following[0] - x, -(following[1] - z)),
       radius: COURSE.ringRadius,
       passed: false,
     };
   });
 }
 
-// The finish runway sits on a flat headland shelf past the last gate.
-export const RUNWAY = { x: 1750, z: 5050, heading: 2.41, length: 780, width: 86 };
-RUNWAY.y = Math.max(terrainHeight(RUNWAY.x, RUNWAY.z), 6) + 2;
+export const RUNWAY = {
+  x: 1750,
+  z: 5050,
+  heading: 2.41,
+  length: COURSE.runwayLength,
+  width: COURSE.runwayWidth,
+  y: 0,
+};
+RUNWAY.y = Math.max(groundHeight(RUNWAY.x, RUNWAY.z), 6) + 2;
 
-// Returns true when the segment prev->pos crosses the gate plane inside the ring.
-export function crossedGate(gate, prev, pos) {
-  const nx = Math.sin(gate.heading), nz = -Math.cos(gate.heading);
-  const dPrev = (prev.x - gate.x) * nx + (prev.z - gate.z) * nz;
-  const dPos = (pos.x - gate.x) * nx + (pos.z - gate.z) * nz;
-  if (dPrev === dPos || (dPrev < 0) === (dPos < 0)) return false;
-  const t = dPrev / (dPrev - dPos);
-  const cx = prev.x + (pos.x - prev.x) * t;
-  const cy = prev.y + (pos.y - prev.y) * t;
-  const cz = prev.z + (pos.z - prev.z) * t;
-  return Math.hypot(cx - gate.x, cy - gate.y, cz - gate.z) <= gate.radius;
+export function gateCrossed(gate, before, after) {
+  const normalX = Math.sin(gate.heading);
+  const normalZ = -Math.cos(gate.heading);
+  const sideBefore = (before.x - gate.x) * normalX + (before.z - gate.z) * normalZ;
+  const sideAfter = (after.x - gate.x) * normalX + (after.z - gate.z) * normalZ;
+  if (sideBefore === sideAfter) return false;
+  if ((sideBefore < 0) === (sideAfter < 0)) return false;
+  const fraction = sideBefore / (sideBefore - sideAfter);
+  const crossX = before.x + (after.x - before.x) * fraction;
+  const crossY = before.y + (after.y - before.y) * fraction;
+  const crossZ = before.z + (after.z - before.z) * fraction;
+  const miss = Math.hypot(crossX - gate.x, crossY - gate.y, crossZ - gate.z);
+  return miss <= gate.radius;
+}
+
+export function runwayFrame() {
+  const alongX = Math.sin(RUNWAY.heading);
+  const alongZ = -Math.cos(RUNWAY.heading);
+  return {
+    alongX,
+    alongZ,
+    acrossX: -alongZ,
+    acrossZ: alongX,
+  };
+}
+
+export function runwayLocal(pos) {
+  const frame = runwayFrame();
+  const dx = pos.x - RUNWAY.x;
+  const dz = pos.z - RUNWAY.z;
+  return {
+    along: dx * frame.alongX + dz * frame.alongZ,
+    across: dx * frame.acrossX + dz * frame.acrossZ,
+    above: pos.y - RUNWAY.y,
+  };
 }

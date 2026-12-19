@@ -1,49 +1,55 @@
-// Staged screenshot scenes (?shot=1..4): deterministic poses of the real game state so the
-// entry screenshots are genuine renders of this code — chase view at a gold gate, the lit
-// cockpit, a low run over tea terraces toward the coast, and the runway approach.
+// Deterministic screenshot poses (?shot=1..4). Each one parks the real
+// game state at a photogenic moment — a gold gate over the granite, the
+// lit cockpit, a low tea-terrace run, and the runway approach — so the
+// entry screenshots are genuine renders of this code.
 
-import { buildCourse } from './course.js';
+import { makeGates } from './course.js';
 
-export function stageShot(state, shot, now) {
-  if (!state._staged) {
-    state._staged = true;
-    state.course = buildCourse();
+function aimBehindGate(state, gate, back, above, side = 0) {
+  const forwardX = Math.sin(gate.heading);
+  const forwardZ = -Math.cos(gate.heading);
+  const rightX = Math.cos(gate.heading);
+  const rightZ = Math.sin(gate.heading);
+  state.x = gate.x - forwardX * back + rightX * side;
+  state.z = gate.z - forwardZ * back + rightZ * side;
+  state.y = gate.y + above;
+  state.heading = gate.heading;
+}
+
+function markPassed(state, count) {
+  state.gates.forEach((gate, index) => {
+    gate.passed = index < count;
+  });
+  state.activeGate = count;
+  state.gatesPassed = count;
+}
+
+export function stageScreenshot(state, shot) {
+  if (!state.staged) {
+    state.staged = true;
+    state.gates = makeGates();
     state.mode = 'flying';
     state.time = 74;
     state.score = 860;
     state.throttle = 0.78;
     state.speed = 82;
+    state.fuel = 300;
     state.message = '';
     state.messageT = 0;
   }
-  const gate = (i) => state.course[i];
-  const aimAt = (g, back, above, side = 0) => {
-    const fx = Math.sin(g.heading), fz = -Math.cos(g.heading);
-    const rx = Math.cos(g.heading), rz = Math.sin(g.heading);
-    state.x = g.x - fx * back + rx * side;
-    state.z = g.z - fz * back + rz * side;
-    state.y = g.y + above;
-    state.heading = g.heading;
-  };
 
   if (shot === '1') {
-    // Chase view: banking toward the first gold gate above granite peaks in cloud sea.
     state.cockpit = false;
-    state.activeGate = 1;
-    state.gatesPassed = 1;
-    state.course[0].passed = true;
-    aimAt(gate(1), 430, 26, -60);
+    markPassed(state, 1);
+    aimBehindGate(state, state.gates[1], 430, 26, -60);
     state.roll = 0.38;
     state.pitch = 0.05;
     state.nextGateDist = 438;
     state.gateBearing = 0.1;
   } else if (shot === '2') {
-    // Cockpit view: lit gauges, yoke banked, gold gate centred in the windshield.
     state.cockpit = true;
-    state.activeGate = 4;
-    state.gatesPassed = 4;
-    state.course.forEach((g, i) => { g.passed = i < 4; });
-    aimAt(gate(4), 520, 10, 0);
+    markPassed(state, 4);
+    aimBehindGate(state, state.gates[4], 520, 10, 0);
     state.roll = -0.22;
     state.pitch = 0.02;
     state.nextGateDist = 524;
@@ -51,12 +57,9 @@ export function stageShot(state, shot, now) {
     state.score = 1240;
     state.time = 96;
   } else if (shot === '3') {
-    // Low over tea terraces, coast and sea glitter beyond the next gate.
     state.cockpit = false;
-    state.activeGate = 5;
-    state.gatesPassed = 5;
-    state.course.forEach((g, i) => { g.passed = i < 5; });
-    aimAt(gate(5), 560, 44, 90);
+    markPassed(state, 5);
+    aimBehindGate(state, state.gates[5], 560, 44, 90);
     state.heading += 0.24;
     state.roll = -0.46;
     state.pitch = -0.04;
@@ -65,12 +68,11 @@ export function stageShot(state, shot, now) {
     state.score = 1520;
     state.time = 112;
   } else {
-    // Final approach: all gates clear, runway lights ahead on the headland.
     state.cockpit = false;
-    state.activeGate = 12;
-    state.gatesPassed = 12;
-    state.course.forEach((g) => { g.passed = true; });
-    state.x = 1010; state.z = 4300; state.y = 255;
+    markPassed(state, 12);
+    state.x = 1010;
+    state.z = 4300;
+    state.y = 255;
     state.heading = 2.41;
     state.roll = 0.3;
     state.pitch = -0.06;
