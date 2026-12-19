@@ -12,6 +12,7 @@ import { paintHud, paintCockpit, clockText } from './hud.js';
 import { PilotInput } from './input.js';
 import { DawnAudio } from './audio.js';
 import { stageScreenshot } from './shots.js';
+import { windDrift, turbulenceShake } from './weather.js';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -181,6 +182,11 @@ function flyStep(dt) {
   state.x += Math.sin(state.heading) * horizontal * dt;
   state.z += -Math.cos(state.heading) * horizontal * dt;
   state.y += state.vy * dt;
+  const drift = windDrift(state, state.time, dt);
+  state.x += drift.dx;
+  state.z += drift.dz;
+  state.y += drift.dy;
+  state.roll += turbulenceShake(state, state.time);
   state.time += dt;
   state.messageT = Math.max(0, state.messageT - dt);
 

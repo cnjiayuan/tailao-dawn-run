@@ -1,5 +1,9 @@
 # Tailao Dawn Run
 
+[![make.fun · best-flight-game-20261219-1200](https://make.fun/badge/best-flight-game-20261219-1200.svg)](https://make.fun/bounty/best-flight-game-20261219-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
+[![rank](https://make.fun/badge/best-flight-game-20261219-1200/cnjiayuan/tailao-dawn-run/rank.svg)](https://make.fun/bounty/best-flight-game-20261219-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
+[![reward](https://make.fun/badge/best-flight-game-20261219-1200/cnjiayuan/tailao-dawn-run/reward.svg)](https://make.fun/bounty/best-flight-game-20261219-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
+
 First light over granite peaks. Thread twelve golden gates across stepped
 tea terraces, down a river valley and out over a misty coastline, then
 bring the little cream-and-teal tourer home to the headland runway —
@@ -38,6 +42,7 @@ are unforgiving, and an empty tank means gliding.
 - `game/src/hud.js` — tapes, heading ribbon, attitude ball, cockpit dash.
 - `game/src/input.js` — keyboard and mouse pilot controls.
 - `game/src/audio.js` — synthesized engine, wind and chimes.
+- `game/src/weather.js` — sea breeze, ridge gusts and light turbulence.
 - `game/src/shots.js` — deterministic screenshot poses (`?shot=1..4`).
 - `game/src/main.js` — flight model, scoring, fuel and game states.
 - `screenshots/` — four real renders of the game, 1280×720 JPEG.
